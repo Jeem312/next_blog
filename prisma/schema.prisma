@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         Int      @id @default(autoincrement())
+  name       String
+  email      String
+  password   String?
+  role       Role     @default(USER)
+  phone      String
+  picture    String?
+  status     String   @default("ACTIVE") // যদি enum করতে চাও, আলাদা enum বানাও
+  isVerified Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  post        Post[]
+}
+
+model Post {
+  id         Int     @id @default(autoincrement())
+  title      String
+  content    String
+  thumbnail  String?
+  isFeatured Boolean @default(false)
+  authorId   Int
+  author     User  @relation(fields: [authorId],references: [id])
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+enum Role {
+  SUPER_ADMIN
+  USER
+}
